@@ -148,6 +148,26 @@ npm install
 npm run dev
 ```
 
+## Cloud Deployment (Render + Vercel Free Tier)
+
+### 1. Deploy Backend + PostgreSQL on Render (`render.yaml`)
+1. Open [Render Dashboard](https://dashboard.render.com/) → **New +** → **Blueprint**.
+2. Connect this GitHub repository — Render automatically reads `render.yaml` and provisions:
+   - **`eventhub-db`**: Free managed PostgreSQL database (Singapore region).
+   - **`eventhub-api`**: FastAPI web service that automatically runs Alembic migrations, creates the initial admin account, seeds the 10 Indian sample events, and starts `uvicorn`.
+3. Set the two prompted environment variables:
+   - `INITIAL_ADMIN_PASSWORD`: A strong admin password (at least 8 characters).
+   - `CORS_ORIGINS`: Your Vercel frontend URL once deployed (e.g., `https://eventhub-india.vercel.app`).
+4. Note your live backend URL (e.g., `https://eventhub-api.onrender.com`).
+
+### 2. Deploy Frontend on Vercel (`frontend/vercel.json`)
+1. Open [Vercel Dashboard](https://vercel.com/new) and import this GitHub repository.
+2. Set **Root Directory** to `frontend` (Framework Preset: **Vite**).
+3. Add Environment Variable:
+   - `VITE_API_BASE_URL` = `https://<your-render-backend>.onrender.com/api`
+4. Click **Deploy**. `frontend/vercel.json` automatically handles React Router SPA rewrites.
+5. Copy your Vercel production URL back into Render's `CORS_ORIGINS` variable and redeploy the Render service.
+
 ## Running Tests & Actual Results
 
 Full verbatim outputs are recorded in [`TEST_REPORT.md`](TEST_REPORT.md).
