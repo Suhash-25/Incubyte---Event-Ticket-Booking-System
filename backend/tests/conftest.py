@@ -39,7 +39,7 @@ def setup_test_database() -> Generator[None, None, None]:
 def clean_tables() -> Generator[None, None, None]:
     yield
     with test_engine.begin() as conn:
-        conn.execute(text("TRUNCATE TABLE bookings, events, users RESTART IDENTITY CASCADE"))
+        conn.execute(text("TRUNCATE TABLE payments, bookings, events, users RESTART IDENTITY CASCADE"))
 
 
 @pytest.fixture

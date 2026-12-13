@@ -1,15 +1,24 @@
 import enum
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
-from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, Integer, Numeric, func
+import secrets
+from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, Integer, Numeric, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
 
 
 class BookingStatus(str, enum.Enum):
+    PENDING = "PENDING"
     CONFIRMED = "CONFIRMED"
     CANCELLED = "CANCELLED"
+    EXPIRED = "EXPIRED"
+
+
+def generate_booking_reference() -> str:
+    date_part = datetime.now(timezone.utc).strftime("%Y%m%d")
+    token = secrets.token_hex(3).upper()
+    return f"EVH-{date_part}-{token}"
 
 
 class Booking(Base):
@@ -21,6 +30,13 @@ class Booking(Base):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    booking_reference: Mapped[str] = mapped_column(
+        String(32),
+        unique=True,
+        index=True,
+        nullable=False,
+        default=generate_booking_reference,
+    )
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="RESTRICT"),
         index=True,
@@ -39,6 +55,11 @@ class Booking(Base):
         nullable=False,
         server_default=func.now(),
     )
+    expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+        index=True,
+    )
     status: Mapped[BookingStatus] = mapped_column(
         Enum(BookingStatus, name="booking_status"),
         nullable=False,
@@ -47,3 +68,4 @@ class Booking(Base):
 
     user = relationship("User", back_populates="bookings")
     event = relationship("Event", back_populates="bookings")
+    payments = relationship("Payment", back_populates="booking", order_by="Payment.id.desc()")

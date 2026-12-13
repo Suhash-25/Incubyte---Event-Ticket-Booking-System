@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
-from sqlalchemy import CheckConstraint, DateTime, Integer, Numeric, String, func
+from sqlalchemy import Boolean, CheckConstraint, DateTime, Integer, Numeric, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
@@ -19,7 +19,13 @@ class Event(Base):
     event_code: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
     name: Mapped[str] = mapped_column(String(200), index=True, nullable=False)
     venue: Mapped[str] = mapped_column(String(200), index=True, nullable=False)
+    city: Mapped[str] = mapped_column(String(100), index=True, nullable=False, default="Bengaluru", server_default="Bengaluru")
     category: Mapped[str] = mapped_column(String(100), index=True, nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default="")
+    image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    organizer: Mapped[str | None] = mapped_column(String(150), nullable=True)
+    is_featured: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
+    is_trending: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
     event_datetime: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, nullable=False)
     ticket_price: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     total_capacity: Mapped[int] = mapped_column(Integer, nullable=False)
