@@ -9,6 +9,7 @@ from app.models import Event
 from app.repositories.event_repository import EventRepository
 from app.schemas.event import (
     AddSeatsRequest,
+    AdminStatsResponse,
     EventCreateRequest,
     EventResponse,
     EventUpdateRequest,
@@ -29,7 +30,13 @@ class EventService:
             event_code=payload.event_code,
             name=payload.name,
             venue=payload.venue,
+            city=payload.city,
             category=payload.category,
+            description=payload.description,
+            image_url=payload.image_url,
+            organizer=payload.organizer,
+            is_featured=payload.is_featured,
+            is_trending=payload.is_trending,
             event_datetime=payload.event_datetime,
             ticket_price=payload.ticket_price,
             total_capacity=payload.total_capacity,
@@ -47,14 +54,21 @@ class EventService:
             raise NotFoundError("Event not found")
         return event
 
+    def get_admin_stats(self) -> AdminStatsResponse:
+        return AdminStatsResponse(**self.events.get_admin_stats())
+
     def list_events(
         self,
         *,
+        featured: bool | None = None,
+        trending: bool | None = None,
         include_past: bool = False,
         page: int = 1,
         page_size: int = 12,
     ) -> PaginatedEventsResponse:
         items, total = self.events.search(
+            featured=featured,
+            trending=trending,
             include_past=include_past,
             page=page,
             page_size=page_size,
@@ -66,11 +80,15 @@ class EventService:
         *,
         name: str | None = None,
         venue: str | None = None,
+        city: str | None = None,
         category: str | None = None,
         date_from: datetime | None = None,
         date_to: datetime | None = None,
         min_price: Decimal | None = None,
         max_price: Decimal | None = None,
+        featured: bool | None = None,
+        trending: bool | None = None,
+        sort_by: str = "date_asc",
         include_past: bool = False,
         page: int = 1,
         page_size: int = 12,
@@ -83,11 +101,15 @@ class EventService:
         items, total = self.events.search(
             name=name,
             venue=venue,
+            city=city,
             category=category,
             date_from=date_from,
             date_to=date_to,
             min_price=min_price,
             max_price=max_price,
+            featured=featured,
+            trending=trending,
+            sort_by=sort_by,
             include_past=include_past,
             page=page,
             page_size=page_size,
@@ -109,8 +131,20 @@ class EventService:
             event.name = payload.name
         if payload.venue is not None:
             event.venue = payload.venue
+        if payload.city is not None:
+            event.city = payload.city
         if payload.category is not None:
             event.category = payload.category
+        if payload.description is not None:
+            event.description = payload.description
+        if payload.image_url is not None:
+            event.image_url = payload.image_url
+        if payload.organizer is not None:
+            event.organizer = payload.organizer
+        if payload.is_featured is not None:
+            event.is_featured = payload.is_featured
+        if payload.is_trending is not None:
+            event.is_trending = payload.is_trending
         if payload.event_datetime is not None:
             event.event_datetime = payload.event_datetime
         if payload.ticket_price is not None:

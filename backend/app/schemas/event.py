@@ -20,7 +20,13 @@ class EventCreateRequest(BaseModel):
     event_code: str = Field(..., min_length=2, max_length=64)
     name: str = Field(..., min_length=2, max_length=200)
     venue: str = Field(..., min_length=2, max_length=200)
+    city: str = Field(default="Bengaluru", min_length=2, max_length=100)
     category: str = Field(..., min_length=2, max_length=100)
+    description: str = Field(default="", max_length=3000)
+    image_url: str | None = Field(default=None, max_length=500)
+    organizer: str | None = Field(default=None, max_length=150)
+    is_featured: bool = False
+    is_trending: bool = False
     event_datetime: datetime
     ticket_price: Decimal = Field(..., ge=Decimal("0.00"), decimal_places=2)
     total_capacity: StrictInt = Field(..., ge=0)
@@ -40,10 +46,15 @@ class EventCreateRequest(BaseModel):
     def validate_venue(cls, value: str) -> str:
         return _ensure_non_empty(value, "Venue")
 
+    @field_validator("city")
+    @classmethod
+    def validate_city(cls, value: str) -> str:
+        return _ensure_non_empty(value, "City")
+
     @field_validator("category")
     @classmethod
     def validate_category(cls, value: str) -> str:
-        return _ensure_non_empty(value, "Category").lower()
+        return _ensure_non_empty(value, "Category")
 
     @field_validator("event_datetime")
     @classmethod
@@ -55,7 +66,13 @@ class EventUpdateRequest(BaseModel):
     event_code: str | None = Field(default=None, min_length=2, max_length=64)
     name: str | None = Field(default=None, min_length=2, max_length=200)
     venue: str | None = Field(default=None, min_length=2, max_length=200)
+    city: str | None = Field(default=None, min_length=2, max_length=100)
     category: str | None = Field(default=None, min_length=2, max_length=100)
+    description: str | None = Field(default=None, max_length=3000)
+    image_url: str | None = Field(default=None, max_length=500)
+    organizer: str | None = Field(default=None, max_length=150)
+    is_featured: bool | None = None
+    is_trending: bool | None = None
     event_datetime: datetime | None = None
     ticket_price: Decimal | None = Field(default=None, ge=Decimal("0.00"), decimal_places=2)
     total_capacity: StrictInt | None = Field(default=None, ge=0)
@@ -75,10 +92,15 @@ class EventUpdateRequest(BaseModel):
     def validate_venue(cls, value: str | None) -> str | None:
         return _ensure_non_empty(value, "Venue") if value is not None else None
 
+    @field_validator("city")
+    @classmethod
+    def validate_city(cls, value: str | None) -> str | None:
+        return _ensure_non_empty(value, "City") if value is not None else None
+
     @field_validator("category")
     @classmethod
     def validate_category(cls, value: str | None) -> str | None:
-        return _ensure_non_empty(value, "Category").lower() if value is not None else None
+        return _ensure_non_empty(value, "Category") if value is not None else None
 
     @field_validator("event_datetime")
     @classmethod
@@ -97,7 +119,13 @@ class EventResponse(BaseModel):
     event_code: str
     name: str
     venue: str
+    city: str
     category: str
+    description: str
+    image_url: str | None
+    organizer: str | None
+    is_featured: bool
+    is_trending: bool
     event_datetime: datetime
     ticket_price: Decimal
     total_capacity: int
@@ -112,3 +140,10 @@ class PaginatedEventsResponse(BaseModel):
     page: int
     page_size: int
     total_pages: int
+
+
+class AdminStatsResponse(BaseModel):
+    total_events: int
+    upcoming_events: int
+    total_bookings: int
+    available_seats: int

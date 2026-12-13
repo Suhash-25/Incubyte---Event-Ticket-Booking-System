@@ -28,3 +28,8 @@ class ConflictError(AppError):
 class ValidationError(AppError):
     def __init__(self, message: str = "Invalid request") -> None:
         super().__init__(message, status_code=400)
+
+
+class GoneError(AppError):
+    def __init__(self, message: str = "Reservation has expired") -> None:
+        super().__init__(message, status_code=410)
