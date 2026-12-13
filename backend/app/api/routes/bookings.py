@@ -36,3 +36,16 @@ def get_my_bookings(
 ) -> list[BookingResponse]:
     bookings = BookingService(db).list_user_bookings(current_user.id)
     return [BookingResponse.model_validate(b) for b in bookings]
+
+
+@router.post("/api/bookings/{booking_id}/cancel", response_model=BookingResponse)
+def cancel_booking(
+    booking_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> BookingResponse:
+    booking = BookingService(db).cancel_booking(
+        user_id=current_user.id,
+        booking_id=booking_id,
+    )
+    return BookingResponse.model_validate(booking)
