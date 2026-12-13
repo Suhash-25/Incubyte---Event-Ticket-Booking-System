@@ -15,6 +15,7 @@ node_modules/
 frontend/dist/
 frontend/coverage/
 *.local
+*.tsbuildinfo
 
 # Environment files
 .env

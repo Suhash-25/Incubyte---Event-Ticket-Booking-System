@@ -199,6 +199,8 @@ Open `http://localhost:5173` in your browser.
 
 ## Running Tests & Actual Test Results
 
+Full verbatim test outputs are also saved in [`TEST_REPORT.md`](TEST_REPORT.md).
+
 ### Backend Tests (Pytest + PostgreSQL 16)
 
 ```bash
