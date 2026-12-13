@@ -1,9 +1,11 @@
 import type {
+  AdminStats,
   BookingItem,
   EventItem,
   EventPayload,
   EventSearchFilters,
   PaginatedEvents,
+  ProcessPaymentPayload,
   TokenResponse,
   User,
 } from "../types";
@@ -24,14 +26,18 @@ export class ApiError extends Error {
 const TOKEN_STORAGE_KEY = "eventhub_access_token";
 
 export function getStoredToken(): string | null {
-  return localStorage.getItem(TOKEN_STORAGE_KEY);
+  return localStorage.getItem(TOKEN_STORAGE_KEY) || sessionStorage.getItem(TOKEN_STORAGE_KEY);
 }
 
-export function setStoredToken(token: string | null): void {
+export function setStoredToken(token: string | null, remember = true): void {
+  localStorage.removeItem(TOKEN_STORAGE_KEY);
+  sessionStorage.removeItem(TOKEN_STORAGE_KEY);
   if (token) {
-    localStorage.setItem(TOKEN_STORAGE_KEY, token);
-  } else {
-    localStorage.removeItem(TOKEN_STORAGE_KEY);
+    if (remember) {
+      localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    } else {
+      sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+    }
   }
 }
 
@@ -91,12 +97,20 @@ export const api = {
     return request<User>("/auth/me");
   },
 
+  getAdminStats(): Promise<AdminStats> {
+    return request<AdminStats>("/admin/stats");
+  },
+
   listEvents(params?: {
+    featured?: boolean;
+    trending?: boolean;
     include_past?: boolean;
     page?: number;
     page_size?: number;
   }): Promise<PaginatedEvents> {
     const query = new URLSearchParams();
+    if (params?.featured !== undefined) query.set("featured", String(params.featured));
+    if (params?.trending !== undefined) query.set("trending", String(params.trending));
     if (params?.include_past) query.set("include_past", "true");
     if (params?.page) query.set("page", String(params.page));
     if (params?.page_size) query.set("page_size", String(params.page_size));
@@ -108,6 +122,7 @@ export const api = {
     const query = new URLSearchParams();
     if (filters.name?.trim()) query.set("name", filters.name.trim());
     if (filters.venue?.trim()) query.set("venue", filters.venue.trim());
+    if (filters.city?.trim()) query.set("city", filters.city.trim());
     if (filters.category?.trim()) query.set("category", filters.category.trim());
     if (filters.date_from) query.set("date_from", new Date(filters.date_from).toISOString());
     if (filters.date_to) query.set("date_to", new Date(filters.date_to).toISOString());
@@ -115,6 +130,9 @@ export const api = {
       query.set("min_price", filters.min_price);
     if (filters.max_price !== undefined && filters.max_price !== "")
       query.set("max_price", filters.max_price);
+    if (filters.featured !== undefined) query.set("featured", String(filters.featured));
+    if (filters.trending !== undefined) query.set("trending", String(filters.trending));
+    if (filters.sort_by) query.set("sort_by", filters.sort_by);
     if (filters.include_past) query.set("include_past", "true");
     if (filters.page) query.set("page", String(filters.page));
     if (filters.page_size) query.set("page_size", String(filters.page_size));
@@ -160,13 +178,31 @@ export const api = {
     });
   },
 
+  reserveEvent(eventId: number, tickets: number): Promise<BookingItem> {
+    return request<BookingItem>(`/events/${eventId}/reserve`, {
+      method: "POST",
+      body: JSON.stringify({ tickets }),
+    });
+  },
+
   getMyBookings(): Promise<BookingItem[]> {
     return request<BookingItem[]>("/bookings/me");
+  },
+
+  getBooking(bookingId: number): Promise<BookingItem> {
+    return request<BookingItem>(`/bookings/${bookingId}`);
   },
 
   cancelBooking(bookingId: number): Promise<BookingItem> {
     return request<BookingItem>(`/bookings/${bookingId}/cancel`, {
       method: "POST",
+    });
+  },
+
+  processPayment(paymentId: number, payload: ProcessPaymentPayload): Promise<BookingItem> {
+    return request<BookingItem>(`/payments/${paymentId}/process`, {
+      method: "POST",
+      body: JSON.stringify(payload),
     });
   },
 };

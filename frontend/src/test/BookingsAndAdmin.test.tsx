@@ -13,44 +13,67 @@ const FUTURE_ISO = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString()
 
 const CONFIRMED_BOOKING: BookingItem = {
   id: 10,
+  booking_reference: "EVH-20261213-XYZ789",
   user_id: 2,
   event_id: 1,
   tickets: 2,
-  unit_price: "50.00",
-  total_price: "100.00",
+  unit_price: "799.00",
+  total_price: "1598.00",
   booked_at: new Date().toISOString(),
+  expires_at: null,
   status: "CONFIRMED",
   event: {
     id: 1,
-    event_code: "ROCK-01",
-    name: "Indie Rock Live",
-    venue: "Metro Arena",
-    category: "concert",
+    event_code: "MUM-COM-2026",
+    name: "Comedy Nights Live",
+    venue: "NCPA Tata Theatre",
+    city: "Mumbai",
+    category: "Stand-up Comedy",
+    image_url: null,
     event_datetime: FUTURE_ISO,
+  },
+  payment: {
+    id: 101,
+    payment_reference: "DEMO-PAY-9999AAAA",
+    amount: "1598.00",
+    currency: "INR",
+    payment_method: "UPI",
+    status: "SUCCESSFUL",
+    is_demo: true,
+    failure_reason: null,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
   },
 };
 
 const ADMIN_EVENT: EventItem = {
   id: 1,
-  event_code: "ROCK-01",
-  name: "Indie Rock Live",
-  venue: "Metro Arena",
-  category: "concert",
+  event_code: "MUM-COM-2026",
+  name: "Comedy Nights Live",
+  venue: "NCPA Tata Theatre",
+  city: "Mumbai",
+  category: "Stand-up Comedy",
+  description: "Stand-up comedy in Mumbai.",
+  image_url: null,
+  organizer: "Bombay Laughs",
+  is_featured: false,
+  is_trending: true,
   event_datetime: FUTURE_ISO,
-  ticket_price: "50.00",
-  total_capacity: 100,
-  available_seats: 80,
+  ticket_price: "799.00",
+  total_capacity: 180,
+  available_seats: 120,
   created_at: FUTURE_ISO,
   updated_at: FUTURE_ISO,
 };
 
-describe("My Bookings and Admin Controls", () => {
+describe("My Bookings and Admin Dashboard", () => {
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     vi.restoreAllMocks();
   });
 
-  it("displays booking history and cancels eligible bookings", async () => {
+  it("displays INR booking history with tabs and cancels eligible bookings", async () => {
     vi.spyOn(api, "getMyBookings").mockResolvedValue([CONFIRMED_BOOKING]);
     const cancelSpy = vi.spyOn(api, "cancelBooking").mockResolvedValue({
       ...CONFIRMED_BOOKING,
@@ -64,18 +87,22 @@ describe("My Bookings and Admin Controls", () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByText("Indie Rock Live")).toBeInTheDocument();
-    expect(screen.getByText("CONFIRMED")).toBeInTheDocument();
+    expect(await screen.findByText("Comedy Nights Live")).toBeInTheDocument();
+    expect(screen.getByText("EVH-20261213-XYZ789")).toBeInTheDocument();
+    expect(screen.getByText("₹1,598")).toBeInTheDocument();
+    expect(screen.getByText(/payment: successful/i)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /cancel/i }));
+    await user.click(screen.getByRole("button", { name: /^cancel$/i }));
 
     await waitFor(() => {
       expect(cancelSpy).toHaveBeenCalledWith(10);
-      expect(screen.getByText("CANCELLED")).toBeInTheDocument();
     });
+
+    await user.click(screen.getByRole("button", { name: /cancelled/i }));
+    expect(screen.getByText("CANCELLED")).toBeInTheDocument();
   });
 
-  it("renders admin dashboard controls and allows adding seats", async () => {
+  it("renders admin stats and allows adding seats", async () => {
     vi.spyOn(api, "listEvents").mockResolvedValue({
       items: [ADMIN_EVENT],
       total: 1,
@@ -83,10 +110,16 @@ describe("My Bookings and Admin Controls", () => {
       page_size: 100,
       total_pages: 1,
     });
+    vi.spyOn(api, "getAdminStats").mockResolvedValue({
+      total_events: 10,
+      upcoming_events: 10,
+      total_bookings: 4,
+      available_seats: 1200,
+    });
     const addSeatsSpy = vi.spyOn(api, "addSeats").mockResolvedValue({
       ...ADMIN_EVENT,
-      total_capacity: 125,
-      available_seats: 105,
+      total_capacity: 205,
+      available_seats: 145,
     });
 
     const user = userEvent.setup();
@@ -96,8 +129,8 @@ describe("My Bookings and Admin Controls", () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByText("Indie Rock Live")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /add event/i })).toBeInTheDocument();
+    expect(await screen.findByText("Comedy Nights Live")).toBeInTheDocument();
+    expect(screen.getByText("1200")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /add seats/i }));
     const seatsInput = screen.getByLabelText(/additional seats/i);
@@ -127,7 +160,7 @@ describe("My Bookings and Admin Controls", () => {
         <MemoryRouter initialEntries={["/"]}>
           <Routes>
             <Route element={<MainLayout />}>
-              <Route path="/" element={<div>Home</div>} />
+              <Route path="/" element={<div>Landing</div>} />
             </Route>
           </Routes>
         </MemoryRouter>
@@ -151,7 +184,7 @@ describe("My Bookings and Admin Controls", () => {
         <MemoryRouter initialEntries={["/"]}>
           <Routes>
             <Route element={<MainLayout />}>
-              <Route path="/" element={<div>Home</div>} />
+              <Route path="/" element={<div>Landing</div>} />
             </Route>
           </Routes>
         </MemoryRouter>

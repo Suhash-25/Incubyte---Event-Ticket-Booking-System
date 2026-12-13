@@ -3,7 +3,10 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    color-scheme: dark;
+  }
   body {
-    @apply bg-slate-50 text-slate-900;
+    @apply bg-[#060913] text-slate-100 font-sans;
   }
 }

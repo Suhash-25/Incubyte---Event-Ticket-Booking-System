@@ -3,8 +3,10 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AuthProvider } from "./contexts/AuthContext";
 import { MainLayout } from "./layouts/MainLayout";
 import { AdminDashboardPage } from "./pages/AdminDashboardPage";
+import { CheckoutPage } from "./pages/CheckoutPage";
+import { DiscoverPage } from "./pages/DiscoverPage";
 import { EventDetailsPage } from "./pages/EventDetailsPage";
-import { HomePage } from "./pages/HomePage";
+import { LandingPage } from "./pages/LandingPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MyBookingsPage } from "./pages/MyBookingsPage";
 import { RegisterPage } from "./pages/RegisterPage";
@@ -17,16 +19,26 @@ export function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
 
-          <Route
-            element={
-              <ProtectedRoute>
-                <MainLayout />
-              </ProtectedRoute>
-            }
-          >
-            <Route path="/" element={<HomePage />} />
+          <Route element={<MainLayout />}>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/events" element={<DiscoverPage />} />
             <Route path="/events/:id" element={<EventDetailsPage />} />
-            <Route path="/bookings" element={<MyBookingsPage />} />
+            <Route
+              path="/checkout/:bookingId"
+              element={
+                <ProtectedRoute>
+                  <CheckoutPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/bookings"
+              element={
+                <ProtectedRoute>
+                  <MyBookingsPage />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/admin"
               element={

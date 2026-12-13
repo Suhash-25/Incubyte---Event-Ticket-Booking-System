@@ -7,20 +7,21 @@ import { LoginPage } from "../pages/LoginPage";
 import { RegisterPage } from "../pages/RegisterPage";
 import { api } from "../services/api";
 
-describe("Authentication Forms", () => {
+describe("Authentication Forms and Password Visibility", () => {
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     vi.restoreAllMocks();
   });
 
-  it("validates empty login submission and submits valid credentials", async () => {
+  it("toggles password visibility, validates empty login, and submits credentials", async () => {
     const loginSpy = vi.spyOn(api, "login").mockResolvedValue({
       access_token: "jwt-token",
       token_type: "bearer",
       user: {
         id: 1,
-        full_name: "Alice",
-        email: "alice@example.com",
+        full_name: "Priya Nair",
+        email: "priya@example.com",
         role: "USER",
         created_at: new Date().toISOString(),
       },
@@ -35,26 +36,35 @@ describe("Authentication Forms", () => {
       </AuthProvider>
     );
 
+    const passwordInput = screen.getByLabelText(/^password$/i) as HTMLInputElement;
+    expect(passwordInput.type).toBe("password");
+
+    await user.click(screen.getByRole("button", { name: /show password/i }));
+    expect(passwordInput.type).toBe("text");
+
+    await user.click(screen.getByRole("button", { name: /hide password/i }));
+    expect(passwordInput.type).toBe("password");
+
     await user.click(screen.getByRole("button", { name: /sign in/i }));
     expect(screen.getByRole("alert")).toHaveTextContent(/please enter both/i);
 
-    await user.type(screen.getByLabelText(/email address/i), "alice@example.com");
-    await user.type(screen.getByLabelText(/password/i), "Password123!");
+    await user.type(screen.getByLabelText(/email address/i), "priya@example.com");
+    await user.type(passwordInput, "Password123!");
     await user.click(screen.getByRole("button", { name: /sign in/i }));
 
     await waitFor(() => {
       expect(loginSpy).toHaveBeenCalledWith({
-        email: "alice@example.com",
+        email: "priya@example.com",
         password: "Password123!",
       });
     });
   });
 
-  it("validates registration form password length and confirmation match", async () => {
+  it("validates registration form, toggles password visibility, and submits", async () => {
     const registerSpy = vi.spyOn(api, "register").mockResolvedValue({
       id: 2,
-      full_name: "Bob Builder",
-      email: "bob@example.com",
+      full_name: "Ananya Sharma",
+      email: "ananya@example.com",
       role: "USER",
       created_at: new Date().toISOString(),
     });
@@ -68,30 +78,37 @@ describe("Authentication Forms", () => {
       </AuthProvider>
     );
 
-    await user.type(screen.getByLabelText(/full name/i), "Bob Builder");
-    await user.type(screen.getByLabelText(/email address/i), "bob@example.com");
-    await user.type(screen.getByLabelText(/^password$/i), "short");
-    await user.type(screen.getByLabelText(/confirm password/i), "short");
+    const passInput = screen.getByLabelText(/^password$/i) as HTMLInputElement;
+    const confirmInput = screen.getByLabelText(/^confirm password$/i) as HTMLInputElement;
+
+    await user.click(screen.getByRole("button", { name: /^show password$/i }));
+    expect(passInput.type).toBe("text");
+    await user.click(screen.getByRole("button", { name: /show confirm password/i }));
+    expect(confirmInput.type).toBe("text");
+
+    await user.type(screen.getByLabelText(/full name/i), "Ananya Sharma");
+    await user.type(screen.getByLabelText(/email address/i), "ananya@example.com");
+    await user.type(passInput, "short");
+    await user.type(confirmInput, "short");
     await user.click(screen.getByRole("button", { name: /create account/i }));
 
     expect(screen.getByRole("alert")).toHaveTextContent(/at least 8 characters/i);
 
-    await user.clear(screen.getByLabelText(/^password$/i));
-    await user.clear(screen.getByLabelText(/confirm password/i));
-    await user.type(screen.getByLabelText(/^password$/i), "Password123!");
-    await user.type(screen.getByLabelText(/confirm password/i), "Different123!");
+    await user.clear(passInput);
+    await user.clear(confirmInput);
+    await user.type(passInput, "Password123!");
+    await user.type(confirmInput, "Mismatch123!");
     await user.click(screen.getByRole("button", { name: /create account/i }));
-
     expect(screen.getByRole("alert")).toHaveTextContent(/passwords do not match/i);
 
-    await user.clear(screen.getByLabelText(/confirm password/i));
-    await user.type(screen.getByLabelText(/confirm password/i), "Password123!");
+    await user.clear(confirmInput);
+    await user.type(confirmInput, "Password123!");
     await user.click(screen.getByRole("button", { name: /create account/i }));
 
     await waitFor(() => {
       expect(registerSpy).toHaveBeenCalledWith({
-        full_name: "Bob Builder",
-        email: "bob@example.com",
+        full_name: "Ananya Sharma",
+        email: "ananya@example.com",
         password: "Password123!",
       });
     });

@@ -1,95 +1,111 @@
 import { Link } from "react-router-dom";
-import { Calendar, MapPin, Users } from "lucide-react";
+import { ArrowRight, Calendar, MapPin, Users } from "lucide-react";
 import type { EventItem } from "../types";
-import { formatCurrency, formatEventDate, isEventStarted } from "../utils/format";
+import { formatINR, formatIndianDate, isEventStarted } from "../utils/format";
+import { EventImage } from "./EventImage";
 
 interface EventCardProps {
   event: EventItem;
-  onBook: (event: EventItem) => void;
 }
 
-const CATEGORY_STYLES: Record<string, string> = {
-  concert: "bg-purple-50 text-purple-700 ring-purple-200",
-  conference: "bg-blue-50 text-blue-700 ring-blue-200",
-  sports: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  theatre: "bg-amber-50 text-amber-700 ring-amber-200",
-};
-
-export function EventCard({ event, onBook }: EventCardProps) {
+export function EventCard({ event }: EventCardProps) {
   const started = isEventStarted(event.event_datetime);
   const soldOut = event.available_seats <= 0;
-  const disabled = started || soldOut;
-  const badgeStyle =
-    CATEGORY_STYLES[event.category.toLowerCase()] ||
-    "bg-slate-100 text-slate-700 ring-slate-200";
+  const sellingFast =
+    !soldOut && !started && event.total_capacity > 0 && event.available_seats <= event.total_capacity * 0.2;
 
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
-      <div>
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <span
-            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ring-1 ring-inset ${badgeStyle}`}
-          >
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0E1525] shadow-lg shadow-black/30 transition duration-200 hover:-translate-y-1 hover:border-violet-500/40 hover:shadow-violet-950/30">
+      <Link to={`/events/${event.id}`} className="relative block overflow-hidden">
+        <EventImage
+          src={event.image_url}
+          alt={event.name}
+          category={event.category}
+          className="h-52 w-full transition duration-300 group-hover:scale-105"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E1525] via-transparent to-black/30" />
+
+        <div className="absolute left-3.5 top-3.5 flex flex-wrap items-center gap-2">
+          <span className="rounded-full border border-white/15 bg-[#060913]/80 px-2.5 py-1 text-xs font-medium text-violet-200 backdrop-blur">
             {event.category}
           </span>
-          <span className="font-mono text-xs text-slate-400">{event.event_code}</span>
-        </div>
-
-        <Link
-          to={`/events/${event.id}`}
-          className="block text-lg font-semibold text-slate-900 transition hover:text-indigo-600"
-        >
-          {event.name}
-        </Link>
-
-        <div className="mt-3 space-y-2 text-sm text-slate-600">
-          <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 shrink-0 text-slate-400" />
-            <span>{formatEventDate(event.event_datetime)}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
-            <span>{event.venue}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 shrink-0 text-slate-400" />
-            <span>
-              {soldOut ? (
-                <span className="font-medium text-rose-600">Sold out</span>
-              ) : (
-                <>
-                  <span className="font-medium text-slate-900">{event.available_seats}</span> of{" "}
-                  {event.total_capacity} seats left
-                </>
-              )}
+          {event.is_trending && (
+            <span className="rounded-full bg-gradient-to-r from-violet-600 to-blue-600 px-2.5 py-1 text-xs font-semibold text-white">
+              Trending
             </span>
-          </div>
+          )}
         </div>
-      </div>
 
-      <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+        <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-xs">
+          <span className="inline-flex items-center gap-1 rounded-md bg-black/60 px-2 py-1 font-medium text-slate-200 backdrop-blur">
+            <MapPin className="h-3.5 w-3.5 text-violet-400" />
+            {event.city}
+          </span>
+          {soldOut ? (
+            <span className="rounded-md bg-rose-500/90 px-2 py-1 font-semibold text-white">
+              Sold Out
+            </span>
+          ) : started ? (
+            <span className="rounded-md bg-slate-700/90 px-2 py-1 font-semibold text-slate-200">
+              Event Started
+            </span>
+          ) : sellingFast ? (
+            <span className="rounded-md bg-amber-500/90 px-2 py-1 font-semibold text-slate-950">
+              Filling Fast
+            </span>
+          ) : null}
+        </div>
+      </Link>
+
+      <div className="flex flex-1 flex-col justify-between p-5">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-400">From</p>
-          <p className="text-xl font-bold text-slate-900">
-            {formatCurrency(event.ticket_price)}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
           <Link
             to={`/events/${event.id}`}
-            className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            className="line-clamp-1 text-lg font-bold text-white transition group-hover:text-violet-300"
           >
-            Details
+            {event.name}
           </Link>
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => onBook(event)}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+
+          <div className="mt-3 space-y-1.5 text-sm text-slate-400">
+            <div className="flex items-center gap-2">
+              <Calendar className="h-4 w-4 shrink-0 text-violet-400" />
+              <span>{formatIndianDate(event.event_datetime)}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 shrink-0 text-blue-400" />
+              <span className="truncate">{event.venue}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Users className="h-4 w-4 shrink-0 text-emerald-400" />
+              <span>
+                {soldOut ? (
+                  <span className="font-medium text-rose-400">No seats remaining</span>
+                ) : (
+                  <>
+                    <span className="font-semibold text-slate-200">{event.available_seats}</span>{" "}
+                    seats available
+                  </>
+                )}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              Starting from
+            </p>
+            <p className="text-xl font-bold text-white">{formatINR(event.ticket_price)}</p>
+          </div>
+
+          <Link
+            to={`/events/${event.id}`}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600/90 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-500"
           >
-            {started ? "Started" : soldOut ? "Sold Out" : "Book"}
-          </button>
+            View Details
+            <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       </div>
     </article>

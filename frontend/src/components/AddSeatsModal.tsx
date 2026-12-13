@@ -36,37 +36,37 @@ export function AddSeatsModal({ event, onClose, onUpdated }: AddSeatsModalProps)
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-seats-title"
     >
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-        <div className="flex items-center justify-between">
+      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0E1525] p-6 shadow-2xl">
+        <div className="flex items-center justify-between border-b border-white/10 pb-4">
           <div>
-            <h2 id="add-seats-title" className="text-lg font-bold text-slate-900">
+            <h2 id="add-seats-title" className="text-lg font-bold text-white">
               Add Seats
             </h2>
-            <p className="text-sm text-slate-500">{event.name}</p>
+            <p className="text-sm text-slate-400">{event.name}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-white/5 hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          <div className="rounded-xl bg-slate-50 p-3.5 text-sm text-slate-600">
-            Current capacity: <strong className="text-slate-900">{event.total_capacity}</strong> ·
-            Available: <strong className="text-slate-900">{event.available_seats}</strong>
+          <div className="rounded-xl border border-white/10 bg-[#090E1A] p-3.5 text-sm text-slate-300">
+            Current capacity: <strong className="text-white">{event.total_capacity}</strong> ·
+            Available: <strong className="text-emerald-400">{event.available_seats}</strong>
           </div>
 
           <div>
-            <label htmlFor="seats-to-add" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="seats-to-add" className="block text-sm font-medium text-slate-300">
               Additional Seats
             </label>
             <input
@@ -77,12 +77,15 @@ export function AddSeatsModal({ event, onClose, onUpdated }: AddSeatsModalProps)
               required
               value={seats}
               onChange={(e) => setSeats(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+              className="mt-1 w-full rounded-xl border border-white/10 bg-[#090E1A] px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
             />
           </div>
 
           {error && (
-            <div role="alert" className="rounded-lg bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
+            <div
+              role="alert"
+              className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-300"
+            >
               {error}
             </div>
           )}
@@ -91,14 +94,14 @@ export function AddSeatsModal({ event, onClose, onUpdated }: AddSeatsModalProps)
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-xl border border-white/10 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-white/5"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
+              className="rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-5 py-2 text-sm font-semibold text-white hover:from-violet-500 hover:to-blue-500 disabled:opacity-60"
             >
               {submitting ? "Updating..." : "Add Seats"}
             </button>
